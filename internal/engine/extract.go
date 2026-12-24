@@ -192,10 +192,26 @@ type dirTime struct {
 	t    time.Time
 }
 
+func isSymlink(p string) bool {
+	st, err := os.Lstat(p)
+	return err == nil && st.Mode()&os.ModeSymlink != 0
+}
+
+// mkEntryDir makes a folder entry. An earlier entry may have put a symlink at p; following it
+// would change the mode and time of a folder outside the destination.
+func mkEntryDir(p string) error {
+	if isSymlink(p) {
+		return fmt.Errorf("unsafe path in archive (folder over a symlink): %q", filepath.Base(p))
+	}
+	return os.MkdirAll(p, 0o755)
+}
+
 func setDirTimes(ds []dirTime) {
 	sort.Slice(ds, func(i, j int) bool { return len(ds[i].path) > len(ds[j].path) })
 	for _, d := range ds {
-		_ = os.Chtimes(d.path, d.t, d.t)
+		if !isSymlink(d.path) { // a later entry may have replaced the folder with a link
+			_ = os.Chtimes(d.path, d.t, d.t)
+		}
 	}
 }
 
@@ -242,7 +258,7 @@ func untar(ctx context.Context, r io.Reader, root string, c *counter) error {
 		mode := os.FileMode(h.Mode).Perm()
 		switch h.Typeflag {
 		case tar.TypeDir:
-			if err := os.MkdirAll(p, 0o755); err != nil {
+			if err := mkEntryDir(p); err != nil {
 				return err
 			}
 			_ = os.Chmod(p, mode|0o700)
@@ -477,7 +493,7 @@ func goUnzip(ctx context.Context, archive, tmp, pw string, o ExtractOptions, cb 
 		mode := f.Mode()
 		switch {
 		case mode.IsDir() || strings.HasSuffix(name, "/"):
-			if err := os.MkdirAll(p, 0o755); err != nil {
+			if err := mkEntryDir(p); err != nil {
 				return err
 			}
 			dirs = append(dirs, dirTime{p, f.Modified})

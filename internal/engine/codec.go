@@ -76,7 +76,7 @@ func newEncoder(codec string, w io.Writer, level int) (io.WriteCloser, error) {
 	case "lz4":
 		zw := lz4.NewWriter(w)
 		lv := []lz4.CompressionLevel{lz4.Fast, lz4.Level1, lz4.Level2, lz4.Level3, lz4.Level4, lz4.Level5, lz4.Level6, lz4.Level7, lz4.Level8, lz4.Level9}
-		if err := zw.Apply(lz4.CompressionLevelOption(lv[level]), lz4.ChecksumOption(true)); err != nil {
+		if err := zw.Apply(lz4.CompressionLevelOption(lv[level]), lz4.ChecksumOption(true), lz4.ConcurrencyOption(-1)); err != nil {
 			return nil, err
 		}
 		return zw, nil

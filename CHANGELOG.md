@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Compress lz4 on all cores: about 3 times faster, with the same archive as before.
+
 ## 0.1.0 (2026-11-05)
 
 First release.

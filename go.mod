@@ -9,7 +9,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/dsnet/compress v0.0.1
-	github.com/klauspost/compress v1.20.5
+	github.com/klauspost/compress v1.21.0
 	github.com/pierrec/lz4/v4 v4.2.0
 	github.com/sorairolake/lzip-go v0.3.8
 	github.com/ulikunitz/xz v0.5.18
